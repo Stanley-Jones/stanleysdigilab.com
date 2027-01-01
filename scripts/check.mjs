@@ -1,9 +1,15 @@
 // Behaviour checks on the built site: npm run build && npm run check:site
+// On the live site: BASE=https://stanleysdigilab.com npm run check:site
 import puppeteer from 'puppeteer-core';
 import { preview } from 'astro';
-const srv = await preview({ root: '.', server: { port: 4398 }, logLevel: 'error' });
-const base = 'http://localhost:4398', out = process.argv[2];
-const b = await puppeteer.launch({ protocolTimeout: 20000, executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--no-proxy-server', '--disable-dev-shm-usage', '--disable-gpu'] });
+import { readFileSync } from 'node:fs';
+const live = process.env.BASE, base = live || 'http://localhost:4398';
+const srv = live ? null : await preview({ root: '.', server: { port: 4398 }, logLevel: 'error' });
+const proxy = live && process.env.HTTPS_PROXY ? '--proxy-server=' + process.env.HTTPS_PROXY : '--no-proxy-server';
+const out = process.argv[2];
+const b = await puppeteer.launch({ protocolTimeout: 20000, executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', proxy, '--disable-dev-shm-usage', '--disable-gpu'] });
+const config = readFileSync('src/config.ts', 'utf8');
+const indexable = /launch: true/.test(config) && /mailboxTested: true/.test(config);
 let bad = 0;
 const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'ok  ' : 'FAIL', n, x); };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -15,7 +21,7 @@ try {
     const p = await open(u);
     const d = await p.evaluate(() => ({ lang: document.documentElement.lang, h1: document.querySelectorAll('h1').length, robots: document.querySelector('[name=robots]')?.content, canon: document.querySelector('[rel=canonical]').href, alts: document.querySelectorAll('[hreflang][rel=alternate]').length, hrefs: [...document.querySelectorAll('a[href]')].map((a) => a.href), noalt: [...document.querySelectorAll('img:not([alt])')].length, levels: [...document.querySelectorAll('h1,h2,h3')].map((h) => h.tagName).join(' ') }));
     d.hrefs.forEach((h) => all.add(h));
-    ok('head ' + u, d.lang === (u.startsWith('/bg') ? 'bg' : 'en') && d.h1 === 1 && d.robots?.includes('noindex') && d.canon === 'https://stanleysdigilab.com' + u && d.alts === 3 && !d.noalt, d.levels);
+    ok('head ' + u, d.lang === (u.startsWith('/bg') ? 'bg' : 'en') && d.h1 === 1 && !!d.robots?.includes('noindex') !== indexable && d.canon === 'https://stanleysdigilab.com' + u && d.alts === 3 && !d.noalt, d.levels);
     ok('no external requests, no errors ' + u, p.reqs.every((r) => r.startsWith(base)) && !p.errs.length, p.errs.join());
     const camp = p.reqs.filter((r) => r.includes('Campaign'));
     ok('one campaign file at most ' + u, camp.length <= 1, camp.map((c) => c.split('/').pop()).join());
@@ -23,6 +29,9 @@ try {
   }
   for (const h of all) { if (!h.startsWith(base)) { ok('unexpected link', h.startsWith('mailto:'), h); continue; } const r = await fetch(h); const id = new URL(h).hash.slice(1); const t = await r.text(); ok('link ' + h.slice(base.length), r.ok && (!id || t.includes(`id="${id}"`))); }
   ok('404', (await fetch(base + '/nope/')).status === 404);
+  const map = await (await fetch(base + '/sitemap.xml')).text(), listed = [...map.matchAll(/<loc>(.*?)<\/loc>/g)].map((x) => x[1]).sort().join();
+  ok('sitemap', listed === (indexable ? urls.map((u) => 'https://stanleysdigilab.com' + u).sort().join() : ''), listed);
+  ok('robots.txt', (await (await fetch(base + '/robots.txt')).text()).includes('Sitemap: https://stanleysdigilab.com/sitemap.xml'));
 
   // Logo F1: size, clear space and nothing overlapping, at every width, on every page
   const logoPage = await b.newPage(), failed = [];
@@ -91,8 +100,7 @@ try {
 
   // Contact: one mail link with a localized subject, and the address to copy
   await b.defaultBrowserContext().overridePermissions(base, ['clipboard-read', 'clipboard-write', 'clipboard-sanitized-write']);
-  const { readFileSync } = await import('node:fs');
-  const email = readFileSync('src/config.ts', 'utf8').match(/contactEmail: '([^']*)'/)[1];
+  const email = config.match(/contactEmail: '([^']*)'/)[1];
   for (const u of urls) for (const w of [320, 1440]) {
     const bg = u.startsWith('/bg'), c = await open(u, w, 800);
     const v = await c.evaluate(() => ({ href: [...document.querySelectorAll('a[href^=mailto]')].map((a) => a.href), cta: document.querySelector('.contact-link').textContent.trim(), shown: document.querySelector('[data-email]').textContent, before: document.querySelector('[data-copy]').textContent }));
@@ -145,5 +153,5 @@ try {
     const m = await p.evaluate(() => window.m);
     ok('slow phone ' + u, m.lcp < 2500 && m.cls < 0.1, JSON.stringify(m)); await p.close();
   }
-} finally { await b.close(); await srv.stop(); }
+} finally { await b.close(); await srv?.stop(); }
 console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);

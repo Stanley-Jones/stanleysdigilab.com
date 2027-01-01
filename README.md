@@ -14,6 +14,7 @@
 Проверки (нужен е Google Chrome, пътят може да се зададе с CHROME=...):
 
     npm run check:site # връзки, меню, избор на кадри, без JS, намалено движение, LCP и CLS
+    BASE=https://stanleysdigilab.com npm run check:site   # същото на живия сайт
     npm run shots      # екранни снимки в screenshots/
 
 ## Какво къде се променя
@@ -25,13 +26,11 @@
 - `assets-source/`: оригиналите, от които `npm run assets` прави детайлите Metal и Glass и OG кадъра.
 - `src/components/BrandLogo.astro` и `public/brand/`: логото F1 „Размах“, champagne за тъмен и ink за светъл фон. Иконите са в `public/`.
 
-## Състояние: неподготвен за публикация
+## Състояние: публикуван
 
-`contact@stanleysdigilab.com` препраща през Cloudflare. Стан потвърди на 2027-01-01, че тестово писмо е пристигнало. При смяна на адреса върнете `mailboxTested` на `false` до нов тест.
+Сайтът е на https://stanleysdigilab.com от 2027-01-01 и е отворен за търсачките. За да го скриете от тях, сменете `launch` на `false` в `src/config.ts`.
 
-Всички страници са с `noindex`, докато `launch` не стане `true`.
-
-Преди пускане Стан потвърждава: текста в първо лице, услугите и избраните кадри.
+`contact@stanleysdigilab.com` препраща през Cloudflare. MX и TXT записите в DNS са за пощата и не бива да се трият. При смяна на адреса върнете `mailboxTested` на `false` до нов тест: докато е `false`, сайтът е скрит за търсачките.
 
 ## Отклонения от макетите
 
