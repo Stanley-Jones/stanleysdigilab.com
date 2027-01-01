@@ -1,0 +1,35 @@
+/* Stanley’s DigiLab F1. The SVG carries its own colours and type outlines. */
+.sdl-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: clamp(184px, 52vw, 224px);
+  max-width: 100%;
+  min-height: 44px;
+  flex: 0 0 auto;
+  padding: 0;
+  color: #faf7ef;
+  text-decoration: none;
+  vertical-align: middle;
+}
+.sdl-brand[data-surface="light"] { color: #161513; }
+.sdl-brand > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  aspect-ratio: 628.9091 / 105;
+  object-fit: contain;
+}
+.sdl-brand:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+@media (min-width: 960px) {
+  .sdl-brand { width: clamp(224px, 18vw, 288px); }
+  .sdl-brand--footer { width: 224px; }
+}
+@media (forced-colors: active) {
+  .sdl-brand:focus-visible { outline-color: Highlight; }
+}

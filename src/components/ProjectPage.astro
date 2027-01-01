@@ -1,0 +1,27 @@
+---
+import type { Lang } from '../data/i18n';
+import type { Project } from '../data/projects';
+import { site } from '../config';
+import Page from '../layouts/Page.astro';
+import Header from './Header.astro';
+import ProjectStudy from './ProjectStudy.astro';
+const { lang, project: p } = Astro.props as { lang: Lang; project: Project };
+const path = `/work/${p.slug}/`, { wide, tall, alt } = p.hero;
+---
+<Page lang={lang} path={path} title={`${p.name} — ${site.name}`} description={p.note[lang]}>
+  <div class="paper project">
+    <Header lang={lang} path={path} surface="light" />
+    <main id="main" tabindex="-1">
+      <div class="wrap opening">
+        <h1 lang="la">{p.name}</h1>
+        <p><b>{p.status[lang]}</b>{p.scope[lang]}</p>
+      </div>
+      <ProjectStudy lang={lang} project={p} />
+      <picture class="campaign">
+        <source media="(min-width: 700px)" srcset={wide.src} width={wide.width} height={wide.height} />
+        <img src={tall.src} width={tall.width} height={tall.height} alt={alt[lang]} loading="lazy" />
+      </picture>
+      <p class="wrap note">{p.note[lang]}</p>
+    </main>
+  </div>
+</Page>

@@ -1,0 +1,33 @@
+---
+import { site } from '../config';
+import { t, type Lang } from '../data/i18n';
+import Arrow from './Arrow.astro';
+import BrandLogo from './BrandLogo.astro';
+import Langs from './Langs.astro';
+const { lang, path } = Astro.props as { lang: Lang; path: string };
+const c = t[lang].contact;
+const mail = site.contactEmail && `mailto:${site.contactEmail}?subject=${encodeURIComponent(c.subject)}`;
+---
+<div class="ink">
+  <section class="wrap contact" id="contact" tabindex="-1" aria-labelledby="contact-h">
+    <p class="label">{c.label}</p>
+    <h2 id="contact-h"><span>{c.title[0]}</span> <em>{c.title[1]}</em></h2>
+    <p class="contact-text">{c.text}</p>
+    {mail ? (
+      <a class="contact-link" href={mail}><span class="link">{c.cta}<Arrow /></span><svg class="big" viewBox="0 0 128 128" aria-hidden="true"><path d="M2 126 125 3M22 3h103v103" /></svg></a>
+      <p class="address">
+        <span data-email>{site.contactEmail}</span>
+        <button type="button" data-copy data-done={c.copied} aria-label={c.copyLabel}>{c.copy}</button>
+        <span class="sr" role="status"></span>
+      </p>
+    ) : (
+      <p class="missing">{c.missing}</p>
+      <svg class="big" viewBox="0 0 128 128" aria-hidden="true"><path d="M2 126 125 3M22 3h103v103" /></svg>
+    )}
+  </section>
+  <footer class="wrap foot">
+    <BrandLogo lang={lang} surface="dark" footer />
+    <Langs lang={lang} path={path} />
+    <a class="to-top" href="#top">{t[lang].top}<Arrow dir="up" /></a>
+  </footer>
+</div>

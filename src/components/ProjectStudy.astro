@@ -1,0 +1,38 @@
+---
+import type { Lang } from '../data/i18n';
+import { t } from '../data/i18n';
+import type { Project } from '../data/projects';
+const { lang, project: p } = Astro.props as { lang: Lang; project: Project };
+const { label, question, views } = p.study, first = views[0]!;
+const q = question[lang];
+---
+<section class="wrap study" aria-labelledby="study-h" data-study>
+  <div class="stage" data-stage>
+    <img src={first.src} width={first.width} height={first.height} alt={first.alt[lang]} fetchpriority="high" />
+  </div>
+  <div class="picks" role="group" aria-label={label[lang]}>
+    {views.map((v, i) => (
+      <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-src={v.src} data-w={v.width} data-h={v.height} data-alt={v.alt[lang]} data-text={v.text[lang]}>
+        <span data-name={v.name[lang]}>{v.name[lang]}</span>
+      </button>
+    ))}
+  </div>
+  <div class="ask">
+    <p class="label">{label[lang]}</p>
+    <h2 id="study-h">{q[0]} <em>{q[1]}</em></h2>
+  </div>
+  <p class="answer" aria-live="polite" data-answer>{first.text[lang]}</p>
+  <div class="rest">
+    {views.slice(1).map((v) => (
+      <figure><img src={v.src} width={v.width} height={v.height} alt={v.alt[lang]} loading="lazy" /><figcaption><b>{v.name[lang]}</b>{v.text[lang]}</figcaption></figure>
+    ))}
+  </div>
+</section>
+{p.film && (
+  <section class="wrap film" aria-labelledby="film-h">
+    <h2 class="label" id="film-h">{t[lang].film}</h2>
+    <video controls playsinline preload="none" poster={p.film.poster.src} width={p.film.poster.width} height={p.film.poster.height} src={p.film.src} aria-labelledby="film-h">
+      {p.film.captions && <track kind="captions" srclang={lang} label={lang.toUpperCase()} src={p.film.captions[lang]} default />}
+    </video>
+  </section>
+)}

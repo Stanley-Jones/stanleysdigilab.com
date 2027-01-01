@@ -1,0 +1,27 @@
+---
+import '../styles/global.css';
+import { site } from '../config';
+import BrandLogo from '../components/BrandLogo.astro';
+import Icons from '../components/Icons.astro';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`404 — ${site.name}`}</title>
+    <meta name="robots" content="noindex" />
+    <Icons />
+  </head>
+  <body class="ink lost">
+    <main class="wrap">
+      <BrandLogo lang="en" surface="dark" />
+      <h1>This page does not exist.</h1>
+      <p><a class="link" href="/">Go to the home page</a></p>
+      <div lang="bg">
+        <h2>Тази страница не съществува.</h2>
+        <p><a class="link" href="/bg/">Към началната страница</a></p>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,38 @@
+---
+import { base, t, type Lang } from '../data/i18n';
+import { featured } from '../data/projects';
+import Arrow from './Arrow.astro';
+import BrandLogo from './BrandLogo.astro';
+import Langs from './Langs.astro';
+const { lang, path, surface } = Astro.props as { lang: Lang; path: string; surface: 'dark' | 'light' };
+const s = t[lang], b = base(lang), work = `/work/${featured.slug}/`;
+const links = [
+  { href: b.slice(0, -1) + work, text: s.nav.work, current: path === work },
+  { href: b + '#studio', text: s.nav.studio, current: false },
+  { href: b + '#services', text: s.nav.services, current: false },
+];
+---
+<header class="head wrap">
+  <BrandLogo lang={lang} surface={surface} />
+  <nav class="nav" aria-label={s.nav.label}>
+    {links.map((l) => <a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.text}</a>)}
+  </nav>
+  <div class="head-end">
+    <Langs lang={lang} path={path} />
+    <a class="link start" href="#contact">{s.start}<Arrow /></a>
+  </div>
+  <button class="burger" type="button" aria-haspopup="dialog" aria-label={s.menu} data-menu-open><i></i><i></i></button>
+</header>
+<dialog class="menu" id="menu" aria-label={s.menu}>
+  <div class="menu-in">
+    <div class="menu-top">
+      <BrandLogo lang={lang} surface="dark" />
+      <button type="button" class="menu-close" data-menu-close>{s.close}</button>
+    </div>
+    <nav aria-label={s.nav.label}>
+      {links.map((l) => <a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.text}</a>)}
+      <a href="#contact">{s.start}</a>
+    </nav>
+    <Langs lang={lang} path={path} />
+  </div>
+</dialog>

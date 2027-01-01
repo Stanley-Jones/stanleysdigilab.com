@@ -1,0 +1,20 @@
+---
+import { t, type Lang } from '../data/i18n';
+const { lang } = Astro.props as { lang: Lang };
+const s = t[lang];
+---
+<div class="paper">
+  <section class="wrap cols studio" id="studio" tabindex="-1" aria-labelledby="studio-l">
+    <p class="label" id="studio-l">{s.studio.label}</p>
+    <div>
+      <h2><span>{s.studio.title[0]}</span> <span>{s.studio.title[1]}</span></h2>
+      <p class="lead">{s.studio.text}</p>
+    </div>
+  </section>
+  <section class="wrap cols services" id="services" tabindex="-1" aria-labelledby="services-l">
+    <h2 class="label" id="services-l">{s.services.label}</h2>
+    <ul role="list">
+      {s.services.items.map(([h, d]) => <li><h3>{h}</h3><p>{d}</p></li>)}
+    </ul>
+  </section>
+</div>

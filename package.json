@@ -1,0 +1,21 @@
+{
+  "name": "stanleysdigilab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "start": "astro preview",
+    "assets": "node scripts/export-assets.mjs",
+    "check:site": "node scripts/check.mjs",
+    "shots": "node scripts/shots.mjs",
+    "preview:files": "node scripts/make-preview.mjs"
+  },
+  "dependencies": { "astro": "^7.5.8", "sharp": "^0.35.6" },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "puppeteer-core": "^26.3.0",
+    "typescript": "^6.0.3"
+  }
+}

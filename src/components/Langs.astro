@@ -1,0 +1,9 @@
+---
+import { t, type Lang } from '../data/i18n';
+const { lang, path } = Astro.props as { lang: Lang; path: string };
+---
+<div class="langs" role="group" aria-label={t[lang].langLabel}>
+  <a href={path} lang="en" hreflang="en" data-lang aria-label="English" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+  <span aria-hidden="true">/</span>
+  <a href={'/bg' + path} lang="bg" hreflang="bg" data-lang aria-label="Български" aria-current={lang === 'bg' ? 'true' : undefined}>BG</a>
+</div>

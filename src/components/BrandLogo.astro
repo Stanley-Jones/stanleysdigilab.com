@@ -1,0 +1,24 @@
+---
+import './brand-logo.css';
+
+interface Props {
+  lang: 'en' | 'bg';
+  surface: 'dark' | 'light';
+  footer?: boolean;
+}
+
+const { lang, surface, footer = false } = Astro.props;
+const bg = lang === 'bg';
+const home = bg ? '/bg/' : '/';
+const name = bg ? 'Stanley’s DigiLab – начало' : 'Stanley’s DigiLab – home';
+const src = surface === 'light'
+  ? '/brand/sdl-f1-ink.svg'
+  : '/brand/sdl-f1-champagne.svg';
+---
+<a
+  href={home}
+  class:list={['sdl-brand', { 'sdl-brand--footer': footer }]}
+  data-surface={surface}
+>
+  <img src={src} width="629" height="105" alt={name} />
+</a>

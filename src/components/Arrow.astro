@@ -1,0 +1,5 @@
+---
+const { dir = 'ne' } = Astro.props as { dir?: 'ne' | 'down' | 'up' };
+const d = { ne: 'M1 15 15 1M3 1h12v12', down: 'M8 0v15M1.500 8.500 8 15l6.500-6.500', up: 'M8 16V1M1.500 7.500 8 1l6.500 6.500' }[dir];
+---
+<svg class={`arrow ${dir}`} viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d={d} /></svg>

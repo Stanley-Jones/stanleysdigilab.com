@@ -1,0 +1,47 @@
+---
+import '../styles/global.css';
+import { site, indexable } from '../config';
+import { t, type Lang } from '../data/i18n';
+import Icons from '../components/Icons.astro';
+import Footer from '../components/Contact.astro';
+interface Props { lang: Lang; path: string; title: string; description: string; fonts?: string[] }
+const { lang, path, title, description, fonts = [] } = Astro.props;
+const url = (l: Lang) => site.url + (l === 'bg' ? '/bg' : '') + path;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {!indexable && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={url(lang)} />
+    <link rel="alternate" hreflang="en" href={url('en')} />
+    <link rel="alternate" hreflang="bg" href={url('bg')} />
+    <link rel="alternate" hreflang="x-default" href={url('en')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url(lang)} />
+    <meta property="og:locale" content={lang === 'bg' ? 'bg_BG' : 'en_US'} />
+    <meta property="og:image" content={site.url + '/media/og.jpg'} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Icons />
+    {['Manrope_400Regular', 'CormorantGaramond_400Regular', ...fonts].map((f) => (
+      <link rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />
+    ))}
+    <script is:inline>document.documentElement.classList.add('js')</script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">{t[lang].skip}</a>
+    <slot />
+    <Footer lang={lang} path={path} />
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

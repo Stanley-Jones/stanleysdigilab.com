@@ -1,0 +1,16 @@
+---
+import { t, type Lang } from '../data/i18n';
+import { featured } from '../data/projects';
+import Page from '../layouts/Page.astro';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import Studio from './Studio.astro';
+const { lang } = Astro.props as { lang: Lang };
+---
+<Page lang={lang} path="/" title={t[lang].title} description={t[lang].description} fonts={['CormorantGaramond_400Regular_Italic']}>
+  <div class="over"><Header lang={lang} path="/" surface="dark" /></div>
+  <main id="main" tabindex="-1">
+    <Hero lang={lang} project={featured} />
+    <Studio lang={lang} />
+  </main>
+</Page>

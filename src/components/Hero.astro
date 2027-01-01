@@ -1,0 +1,23 @@
+---
+import { base, t, type Lang } from '../data/i18n';
+import type { Project } from '../data/projects';
+import Arrow from './Arrow.astro';
+const { lang, project: p } = Astro.props as { lang: Lang; project: Project };
+const s = t[lang], { wide, tall, alt } = p.hero;
+---
+<div class="hero" style={`--ground:${p.accent.ground};--accent:${p.accent.type};--accent-line:${p.accent.line}`}>
+  <picture>
+    <source media="(min-width: 560px) and (min-aspect-ratio: 6/5)" srcset={wide.src} width={wide.width} height={wide.height} />
+    <img src={tall.src} width={tall.width} height={tall.height} alt={alt[lang]} fetchpriority="high" />
+  </picture>
+  <div class="hero-text wrap">
+    <p class="eyebrow">{s.eyebrow}</p>
+    <h1><span>{s.h1[0]}</span> <em>{s.h1[1]}</em></h1>
+    <p class="intro"><span>{s.intro[0]}</span> <span>{s.intro[1]}</span></p>
+    <a class="link" href={`${base(lang)}work/${p.slug}/`}>{s.explore}<Arrow /></a>
+  </div>
+  <div class="hero-foot wrap">
+    <a class="down" href="#studio"><Arrow dir="down" />{s.discover}</a>
+    <p class="caption"><b>{p.name}</b>{p.status[lang]}</p>
+  </div>
+</div>
